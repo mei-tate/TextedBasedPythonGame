@@ -1,5 +1,5 @@
 from random import randint
-from item import *
+from src.item import *
 import time
 
 class Room:

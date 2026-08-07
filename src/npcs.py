@@ -1,7 +1,7 @@
-import updater
+import src.updater as updater
 from random import randint
-from player import *
-from room import *
+from src.player import *
+from src.room import *
 
 class Npc:
     def __init__(self, name, room):

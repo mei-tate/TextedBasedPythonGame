@@ -1,6 +1,6 @@
-import updater
+import src.updater as updater
 from random import randint, random
-from player import *
+from src.player import *
 
 class Monster:
     def __init__(self, name, attack, defense, health, room, exp):

@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Text Based Adventure Game</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #111;
+            color: #eee;
+            font-family: Arial, sans-serif;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .message {
+            background: #292929;
+            border-left: 4px solid #aaa;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .command-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .command-form input {
+            flex: 1;
+            padding: 12px;
+            background: #111;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #444;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        button:hover {
+            background: #666;
+        }
+
+        .stat {
+            margin: 8px 0;
+        }
+
+        .health {
+            color: #ff7777;
+        }
+
+        .inventory-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .inventory-item:last-child {
+            border-bottom: none;
+        }
+
+        .monster {
+            margin-top: 15px;
+            padding: 12px;
+            background: #351818;
+            border-radius: 5px;
+            border: 1px solid #542525;
+        }
+
+        .monster-stat {
+            margin-top: 5px;
+        }
+
+        .combat-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .combat-buttons form {
+            margin: 0;
+        }
+
+        .help {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        .section {
+            margin-top: 25px;
+        }
+
+        .exits {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .exit {
+            display: inline-block;
+            padding: 6px 10px;
+            background: #292929;
+            border: 1px solid #444;
+            border-radius: 4px;
+        }
+
+        .new-game {
+            margin-top: 25px;
+        }
+
+        .new-game a {
+            text-decoration: none;
+        }
+
+        @media (max-width: 700px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .command-form {
+                flex-direction: column;
+            }
+
+            .combat-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>Text Based Adventure Game</h1>
+
+    {% if message %}
+    <div class="message">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <div class="game-layout">
+
+        <!-- ============================================ -->
+        <!-- MAIN GAME AREA -->
+        <!-- ============================================ -->
+
+        <div class="panel">
+
+            <h2>{{ situation["location"] }}</h2>
+
+            <p>
+                {{ situation["description"] }}
+            </p>
+
+
+            <!-- EXITS -->
+
+            {% if situation["exits"] %}
+            <div class="section">
+
+                <h3>Exits</h3>
+
+                <div class="exits">
+                    {% for exit in situation["exits"] %}
+                        <span class="exit">
+                            {{ exit }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+            </div>
+            {% endif %}
+
+
+            <!-- ITEMS -->
+
+            {% if situation["items"] %}
+            <div class="section">
+
+                <h3>Items</h3>
+
+                <ul>
+                    {% for item in situation["items"] %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+
+            </div>
+            {% endif %}
+
+
+            <!-- NPCS -->
+
+            {% if situation["npcs"] %}
+            <div class="section">
+
+                <h3>NPCs</h3>
+
+                <ul>
+                    {% for npc in situation["npcs"] %}
+                        <li>{{ npc }}</li>
+                    {% endfor %}
+                </ul>
+
+            </div>
+            {% endif %}
+
+
+            <!-- MONSTERS -->
+
+            {% if situation["monsters"] %}
+            <div class="section">
+
+                <h3>Monsters</h3>
+
+                {% for monster in situation["monsters"] %}
+
+                <div class="monster">
+
+                    <strong>
+                        {{ monster["name"] }}
+                    </strong>
+
+                    <div class="monster-stat">
+                        HP:
+                        {{ monster["health"] }}/{{ monster["max_health"] }}
+                    </div>
+
+                    <div class="monster-stat">
+                        Attack:
+                        {{ monster["attack"] }}
+                    </div>
+
+                    <div class="monster-stat">
+                        Defense:
+                        {{ monster["defense"] }}
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+            {% endif %}
+
+
+            <!-- ============================================ -->
+            <!-- COMBAT CONTROLS -->
+            <!-- ============================================ -->
+
+            {% if combat %}
+
+            <div class="section">
+
+                <h3>Combat</h3>
+
+                <div class="combat-buttons">
+
+                    <form method="POST">
+                        <input
+                            type="hidden"
+                            name="command"
+                            value="attack"
+                        >
+
+                        <button type="submit">
+                            Attack
+                        </button>
+                    </form>
+
+
+                    <form method="POST">
+                        <input
+                            type="hidden"
+                            name="command"
+                            value="heal"
+                        >
+
+                        <button type="submit">
+                            Use Potion
+                        </button>
+                    </form>
+
+
+                    <form method="POST">
+                        <input
+                            type="hidden"
+                            name="command"
+                            value="flee"
+                        >
+
+                        <button type="submit">
+                            Flee
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ============================================ -->
+            <!-- COMMAND INPUT -->
+            <!-- ============================================ -->
+
+            <form method="POST" class="command-form">
+
+                <input
+                    type="text"
+                    name="command"
+                    placeholder="Enter a command..."
+                    autocomplete="off"
+                    autofocus
+                >
+
+                <button type="submit">
+                    Enter
+                </button>
+
+            </form>
+
+
+            <p class="help">
+                Try:
+                <strong>go north</strong>,
+                <strong>inventory</strong>,
+                <strong>pickup rock</strong>,
+                <strong>inspect rock</strong>,
+                <strong>me</strong>,
+                <strong>help</strong>
+            </p>
+
+        </div>
+
+
+        <!-- ============================================ -->
+        <!-- PLAYER INFORMATION -->
+        <!-- ============================================ -->
+
+        <div class="panel">
+
+            <h2>Player</h2>
+
+
+            <div class="stat">
+                <strong>Name:</strong>
+                {{ player["name"] }}
+            </div>
+
+
+            <div class="stat health">
+                <strong>Health:</strong>
+                {{ player["health"] }}/{{ player["max_health"] }}
+            </div>
+
+
+            <div class="stat">
+                <strong>Level:</strong>
+                {{ player["level"] }}
+            </div>
+
+
+            <div class="stat">
+                <strong>Attack:</strong>
+                {{ player["attack"] }}
+            </div>
+
+
+            <div class="stat">
+                <strong>Defense:</strong>
+                {{ player["defense"] }}
+            </div>
+
+
+            <div class="stat">
+                <strong>Experience:</strong>
+                {{ player["exp"] }}/{{ player["max_xp"] }}
+            </div>
+
+
+            <div class="stat">
+                <strong>Coins:</strong>
+                {{ player["money"] }}
+            </div>
+
+
+            <div class="stat">
+                <strong>Potions:</strong>
+                {{ player["potions"] }}
+            </div>
+
+
+            <!-- INVENTORY -->
+
+            <div class="section">
+
+                <h3>Inventory</h3>
+
+                {% if inventory["items"] %}
+
+                    {% for item in inventory["items"] %}
+
+                    <div class="inventory-item">
+
+                        <strong>
+                            {{ item["name"] }}
+                        </strong>
+
+                        {% if item.get("damage", 0) %}
+                            <br>
+                            Damage:
+                            {{ item["damage"] }}
+                        {% endif %}
+
+                        {% if item.get("defense", 0) %}
+                            <br>
+                            Defense:
+                            {{ item["defense"] }}
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>
+                        Your inventory is empty.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- EQUIPPED ITEMS -->
+
+            {% if inventory["equipped"] %}
+
+            <div class="section">
+
+                <h3>Equipped</h3>
+
+                {% for item in inventory["equipped"] %}
+
+                <div class="inventory-item">
+                    {{ item["name"] }}
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- NEW GAME -->
+
+            <div class="new-game">
+
+                <a href="{{ url_for('new_game') }}">
+                    <button type="button">
+                        New Game
+                    </button>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

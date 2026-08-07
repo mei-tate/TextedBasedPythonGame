@@ -1,13 +1,13 @@
-from room import *
-from player import *
-from item import *
-from monster import *
+from src.room import *
+from src.player import *
+from src.item import *
+from src.monster import *
 import os
-import updater
+import src.updater as updater
 import random
 import time
 # from names import *
-from npcs import *
+from src.npcs import *
 import pickle
 from colorama import Fore, Style
 

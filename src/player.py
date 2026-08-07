@@ -1,6 +1,6 @@
 import os
-from item import *
-from monster import *
+from src.item import *
+from src.monster import *
 from random import randint, random
 import time
 from colorama import Fore, Style
